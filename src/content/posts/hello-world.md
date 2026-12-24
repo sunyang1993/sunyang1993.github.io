@@ -5,7 +5,7 @@ description: "基于 Astro + Fuwari + GitHub Pages 搭建的个人博客，记�
 image: ""
 tags: ["随笔", "博客"]
 category: 随笔
-draft: false
+draft: true
 ---
 
 欢迎来到我的新博客！

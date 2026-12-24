@@ -1,6 +1,6 @@
 ---
 title: 博客写作与发布速查指南
-published: 2026-12-24
+published: 2026-12-23
 description: "如何新建文章、插入图片、使用提示框与代码块，以及推送自动部署到 GitHub Pages。"
 image: ""
 tags: ["Fuwari", "指南"]

@@ -1,0 +1,93 @@
+---
+export interface Props {
+	class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<div
+	id="giscus-wrapper"
+	class:list={["card-base z-10 px-6 md:px-9 py-6 mb-4 relative w-full onload-animation", className]}
+>
+	<div
+		id="giscus-container"
+		data-repo="sunyang1993/sunyang1993.github.io"
+		data-repo-id="R_kgDOWf2FQw"
+		data-category="Announcements"
+		data-category-id="DIC_kwDOWf2FQ84DOPwr"
+		data-mapping="pathname"
+		data-strict="0"
+		data-reactions-enabled="1"
+		data-emit-metadata="0"
+		data-input-position="top"
+		data-lang="zh-CN"
+	></div>
+</div>
+
+<script>
+	function getGiscusTheme() {
+		return document.documentElement.classList.contains("dark")
+			? "transparent_dark"
+			: "light";
+	}
+
+	function syncGiscusTheme() {
+		const iframe = document.querySelector<HTMLIFrameElement>("iframe.giscus-frame");
+		if (!iframe?.contentWindow) return;
+		iframe.contentWindow.postMessage(
+			{ giscus: { setConfig: { theme: getGiscusTheme() } } },
+			"https://giscus.app",
+		);
+	}
+
+	function mountGiscus() {
+		const container = document.getElementById("giscus-container");
+		if (!container || container.dataset.loaded === "true") return;
+		container.dataset.loaded = "true";
+		container.innerHTML = "";
+
+		const script = document.createElement("script");
+		script.src = "https://giscus.app/client.js";
+		script.async = true;
+		script.crossOrigin = "anonymous";
+		script.setAttribute("data-repo", container.dataset.repo || "");
+		script.setAttribute("data-repo-id", container.dataset.repoId || "");
+		script.setAttribute("data-category", container.dataset.category || "");
+		script.setAttribute("data-category-id", container.dataset.categoryId || "");
+		script.setAttribute("data-mapping", container.dataset.mapping || "pathname");
+		script.setAttribute("data-strict", container.dataset.strict || "0");
+		script.setAttribute("data-reactions-enabled", container.dataset.reactionsEnabled || "1");
+		script.setAttribute("data-emit-metadata", container.dataset.emitMetadata || "0");
+		script.setAttribute("data-input-position", container.dataset.inputPosition || "top");
+		script.setAttribute("data-theme", getGiscusTheme());
+		script.setAttribute("data-lang", container.dataset.lang || "zh-CN");
+		script.setAttribute("data-loading", "lazy");
+
+		container.appendChild(script);
+	}
+
+	function setupGiscusLifecycle() {
+		const w = window as unknown as { __giscusInitialized?: boolean; swup?: { hooks?: { on: (event: string, cb: () => void) => void } } };
+		mountGiscus();
+		if (w.__giscusInitialized) return;
+		w.__giscusInitialized = true;
+
+		const observer = new MutationObserver(() => syncGiscusTheme());
+		observer.observe(document.documentElement, {
+			attributes: true,
+			attributeFilter: ["class"],
+		});
+
+		const registerSwup = () => {
+			w.swup?.hooks?.on("page:view", mountGiscus);
+		};
+		if (w.swup?.hooks) {
+			registerSwup();
+		} else {
+			document.addEventListener("swup:enable", registerSwup);
+		}
+	}
+
+	setupGiscusLifecycle();
+</script>

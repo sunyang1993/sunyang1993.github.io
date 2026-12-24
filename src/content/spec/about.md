@@ -1,11 +1,20 @@
 # 关于我
 
-欢迎来到我的个人博客！
+你好，我是 **SunYang**（`@sunyang1993`），一名热爱折腾效率工具与工程实践的开发者。
 
-这里主要记录：
+这个博客主要用来沉淀：
 
-- 日常开发与系统架构实践
-- AI 工具与自动化效率折腾笔记
-- 个人随笔与读书心得
+- **AI 编程与 Agent 工作流**：多 Agent 编排、CLI 工具链、自动化提效实战
+- **工程架构与系统排障**：后端开发、网络与代理调优、云基础设施踩坑记录
+- **个人效率与技术随笔**：可复用的最佳实践与日常工具分享
 
-本站基于 [Astro](https://astro.build/) 与 [Fuwari](https://github.com/saicaca/fuwari) 构建，托管于 GitHub Pages。
+---
+
+### 本站技术栈
+
+- 框架：[Astro](https://astro.build/) + [Fuwari](https://github.com/saicaca/fuwari)
+- 托管：[GitHub Pages](https://pages.github.com/) + GitHub Actions 自动构建部署
+- 检索：[Pagefind](https://pagefind.app/) 静态中文全文搜索
+- 评论：[Giscus](https://giscus.app/)（基于 GitHub Discussions，支持明暗主题自动切换）
+
+欢迎在文章下方留言交流，或通过 [GitHub](https://github.com/sunyang1993) 联系我。
