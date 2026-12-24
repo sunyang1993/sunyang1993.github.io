@@ -235,7 +235,9 @@ ChatGPT 早已覆盖 **Web、macOS、Windows、iOS、Android** 全平台。账�
 
 按本文这套「**自己注册海外邮箱账号 + 官方客户端下载 + 美区免税州 Apple 礼品卡内购 + 开启 MFA 与隐私保护**」的组合走完一遍，后续不管是日常深度调研、还是在桌面端/终端里配合 Codex 写代码，都能长期稳定省心。
 
-如果你是开发者，开通 ChatGPT / Codex 之后想进一步把 **Claude Code、Codex、Gemini CLI** 多个 AI 编程工具捏进同一个工作台并行干活，可以继续看我前面写的两篇实战教程：
+如果你还在搭配使用其他主力 AI 工具，或者想把 **Claude Code、Codex、Gemini CLI** 多个编程工具捏进同一个工作台并行干活，可以继续看同系列实战教程：
 
+- [2026 Google Gemini 保姆级全流程指南：下载安装、账号锁区、Google AI 订阅与避坑自查](/posts/gemini-full-guide/)
+- [2026 Claude 保姆级全流程指南：注册防封、美区订阅、Claude Code 安装与误封退款自救](/posts/claude-full-guide/)
 - [Orca 保姆级图文实操指南：从零安装到多 AI Agent 协同配置（小白一次跑通）](/posts/orca-guide/)
 - [Orca 进阶实操指南（下）：角色 Bot、多模型选型、群聊协作与六大核心功能图解](/posts/orca-roles-models-features/)
