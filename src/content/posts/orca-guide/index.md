@@ -1,269 +1,324 @@
 ---
-title: Orca 完全上手指南：多 AI Agent 编排 IDE 的核心理念、安装与实战配置
+title: Orca 保姆级图文实操指南：从零安装到多 AI Agent 协同配置（小白一次跑通）
 published: 2026-12-24
-description: "深入介绍 StablyAI 开源的 AI 原生编排工作台 Orca：从 Git Worktree 多 Agent 并发隔离、orca.yaml 项目配置、CLI 与 Skills 接入，到后台 Computer Use 的完整实战教程。"
+description: "结合本人真实配置经验整理的 Orca 零基础图文教程：7 步带你走完桌面端安装避坑、CLI 与 Skills 接入、多账号与状态钩子、macOS 权限开启、orca.yaml、专属 Bot 记忆库及日常并发开发闭环。"
 image: "./cover.jpg"
-tags: ["Orca", "AI编程", "Git Worktree", "CLI", "效率工具"]
+tags: ["Orca", "实操指南", "AI编程", "Git Worktree", "新手教程"]
 category: AI 工具
 draft: false
 ---
 
-用过 Claude Code、OpenAI Codex、Gemini CLI 等命令行编程 Agent 的开发者，很快都会遇到同一个瓶颈：**单个终端串行跑任务太慢，但同时开四五个终端跑不同需求，很快就会互相覆盖分支、弄乱工作区，还得在一堆窗口里手动盯进度、看 Diff、切浏览器验收。**
+如果你刚开始用 **Claude Code、OpenAI Codex、Antigravity / Gemini CLI** 这类命令行 AI 编程工具，大概率很快就会遇到几个让人头疼的问题：
 
-**Orca**（由 StablyAI 开源，官网 [orca.dev](https://orca.dev/)，仓库 [stablyai/orca](https://github.com/stablyai/orca)）正是为解决这个问题而生的 **AI Agent 编排 IDE / 工作台**。它不绑定某一家模型厂商，而是把 **Git Worktree 隔离、多 Agent 并发调度、内置浏览器/移动端模拟器、后台 Computer Use 和统一 CLI 控制面** 整合进了同一个桌面工作台里。
+- 一次只能在一个终端里等一个任务跑完，想同时改两个需求就得自己 `git stash`、来回切分支，一不小心就互相覆盖代码；
+- 开了三四个终端窗口后，根本不知道哪个 AI 还在干活、哪个已经跑完、哪个卡在等你点确认；
+- 改完前端还得自己切浏览器，改完脚本还得切桌面软件，上下文碎成一地。
 
-这篇教程结合日常实测（基于 `orca 1.4.x`），系统梳理 Orca 的定位、安装避坑、`orca.yaml` 配置与高频 CLI 实战用法。
+**Orca**（由 StablyAI 开源，官网 [orca.dev](https://orca.dev/)，GitHub [stablyai/orca](https://github.com/stablyai/orca)）就是为了把这些零散工作流捏成一套顺手工作台的工具。
 
----
-
-## 一、Orca 是什么？解决了哪些真实痛点？
-
-传统 IDE 是围绕「人在单个目录里手写代码」设计的，而 Orca 的底层抽象是 **「人作为指挥官，同时编排多个 Agent 在各自隔离的工作区里并行交付」**：
-
-| 日常痛点 | 传统做法 | Orca 的解法 |
-|---|---|---|
-| 多任务并行互相踩文件 | 手动 `git stash` / 来回切分支或手工 `git worktree` | **一任务一 Worktree**：一键拉起隔离目录与分支，并发跑多个 Claude / Codex / Gemini 互不冲突 |
-| 切换工具成本高 | 终端、IDE、浏览器、模拟器散落各处 | **工作区一体化**：每个 Worktree 自带终端、Diff 审查、内置浏览器与 iOS/Android 模拟器面板 |
-| Agent 之间无法协作 | 人工复制上下文粘贴到另一个窗口 | **原生 `orca` CLI 编排**：支持跨 Worktree 派发（Handoff）、跨 Agent 发消息、读取会话记录与等待结果 |
-| 需要操作本地原生桌面软件 | 只能自己手动点或写脆弱的坐标脚本 | **后台 Computer Use（`orca computer`）**：基于系统无障碍树在后台读取/操作应用窗口，尽量不抢占前台焦点 |
-| 跨机器 / 云沙箱开发 | 手工配 SSH、装环境、传文件 | **`orca serve` + `environmentRecipes`**：支持远程环境配对和按 Worktree 自动拉起一次性 VM/容器沙箱 |
+这篇文章完全按**我自己从零踩坑配通的真实经验**来写，**假设你是第一次接触 Orca 的新人小白**，跟着下面 **7 个步骤 + 4 张图解** 一步步照抄命令和点选界面，15 分钟内就能跑通一套专业级的多 AI Agent 并发开发环境。
 
 ---
 
-## 二、安装与初始化配置
+## 先花 1 分钟看懂：Orca 到底在帮你干什么？
 
-### 1. 安装桌面客户端
+一句话总结：**把你自己从「写代码的打字员」升级成「同时指挥多个 AI 的项目经理」**。
 
-#### macOS（推荐使用 Homebrew）
+![Orca 整体架构一览：小白 1 分钟看懂它怎么工作](./01-architecture.png)
+
+看懂上图这 4 层，后面每一步配置你都会知道「为什么要这么配」：
+
+1. **你（指挥官）**：只负责拆任务、派给不同的 AI、在侧边栏看 Diff 和验收，不再手忙脚乱切分支。
+2. **Orca 控制面**：自动为每个任务建独立的 **Git Worktree** 目录，自动装好 **Agent Hooks 状态钩子**，帮你统一管账号、Skills 和跨 Agent 发消息。
+3. **并发执行层**：你可以同时让 `Claude Code` 在分支 A 写接口、`Codex` 在分支 B 修 Bug、`Antigravity` 在分支 C 写文档，甚至直接指挥 **远程 SSH Linux 服务器**，彼此物理隔离、完全不打架。
+4. **配套工具层**：自带内置浏览器、iOS/Android 模拟器、后台 Computer Use（不抢你鼠标焦点）、专属 Bot 记忆库和定时自动化。
+
+---
+
+## 第 1～3 步：安装桌面端、注册 CLI 与一键同步 Skills
+
+这前三步是地基，大约只需 **3 分钟**。先看全景流程图，再逐条照做：
+
+![第 1～3 步图解：安装 Orca、注册命令行并同步 Skills](./02-install-cli-skills.png)
+
+### 第 1 步：安装 Orca 桌面客户端（避开最大同名坑！）
+
+打开终端执行下面这行命令（macOS 推荐 Homebrew，支持自动检查更新）：
 
 ```bash
-# 安装正式版
+# 正确命令：必须带完整仓库前缀 stablyai/orca/orca
 brew install --cask stablyai/orca/orca
-
-# 后续升级
-brew upgrade --cask stablyai/orca/orca
 ```
 
-:::warning[安装避坑]
-在 macOS 上务必使用完整的 Cask 路径 `stablyai/orca/orca`，不要直接运行 `brew install orca`——Homebrew 默认的裸名 `orca` 是 Plotly 的图表导出工具，与 StablyAI Orca 无关。
+:::warning[新手最高频踩坑！]
+千万不要直接敲 `brew install orca`！Homebrew 官方源里裸名 `orca` 是 Plotly 的图表导出工具，跟 StablyAI Orca 毫无关系。如果已经不小心装错，先执行 `brew uninstall orca` 再跑上面那行完整命令。
 :::
 
-#### Linux 与 Windows
+- **Windows / Linux 用户**：直接去 [GitHub Releases](https://github.com/stablyai/orca/releases) 下载对应系统的安装包（`.exe` / `.AppImage`）；Arch Linux 用户可用 `yay -S stably-orca-bin`。
+- **后续升级（macOS）**：运行 `brew upgrade --cask stablyai/orca/orca` 或在客户端右上角直接自动更新。
 
-- **Arch Linux (AUR)**：`yay -S stably-orca-bin`
-- **Windows / Linux AppImage / macOS 安装包**：直接从 [GitHub Releases](https://github.com/stablyai/orca/releases) 下载对应平台版本。
+### 第 2 步：注册 `orca` 命令行工具并验证连通
 
----
+装好后打开桌面上的 **Orca.app**，按顺序点开：
 
-### 2. 启用并验证 `orca` CLI
+> **Settings（设置） ▸ General（通用） ▸ Orca CLI ▸ 点击注册（Install / Register in PATH）**
 
-`orca` 命令行工具随桌面客户端内置，但需要先注册到系统 `PATH`：
-
-1. 打开 Orca 桌面应用；
-2. 进入 **Settings → General → Orca CLI**，点击注册命令行工具；
-3. 打开终端验证版本和运行状态：
+注册完回到终端，敲下面两行命令验证：
 
 ```bash
+# 1. 查看版本号（确认不是 Plotly，正常会输出类似 1.4.xxx）
 orca --version
+
+# 2. 检查客户端和本地运行时是否就绪
 orca status --json
 ```
 
-当 `orca status --json` 正常返回应用和运行时就绪状态时，说明 CLI 已经打通。
+只要看到返回结果里包含 `"ok": true`、`"running": true` 以及 `"state": "ready"`，就说明桌面端和 CLI 已经完全打通！
 
-:::note[Linux 命令名提示]
-在 Linux 的非 Orca 托管终端中，CLI 默认注册为 `orca-ide`（不要直接调用裸命令 `orca`，避免误触系统自带的 GNOME Orca 屏幕阅读器 `/usr/bin/orca`）。在 Orca 自己拉起的终端里，系统会自动导出环境变量 `ORCA_CLI_COMMAND` 指向正确可执行文件。
+:::note[Linux 用户特别提醒]
+在 Linux 的外部终端里，命令名会自动注册为 `orca-ide`，避免和 Linux 系统自带的 GNOME Orca 屏幕阅读器（`/usr/bin/orca`）冲突。
+:::
+
+### 第 3 步：一键安装版本匹配的 Agent Skills（必做！）
+
+很多人装完 Orca 就直接用，忽略了这一步——其实这一步才是让 **Claude Code / Codex / Antigravity 自动学会指挥 Orca** 的开关：
+
+```bash
+# 1. 看看当前版本内置了哪些官方技能
+orca skills list
+
+# 2. 一键安装到本机全局 Skills 目录
+orca skills install
+
+# 3. 核验是否已被本机各 Agent 识别
+orca skills installed --json
+```
+
+装完以后，你会多出 `orca-cli`、`orchestration`、`orca-computer-use`、`orca-per-workspace-env` 等一整套技能。以后你在对话里直接说「帮我新开一个 Worktree 让 Codex 去修这个 Bug」，AI 就能自己拼出准确命令去执行。
+
+:::tip[养成好习惯]
+每次升级 Orca 桌面端后，顺手跑一次 `orca skills update`，让 Skill 文档和最新 CLI 参数保持严格一致，就不会出现 AI 调错参数的问题。
 :::
 
 ---
 
-### 3. 安装版本匹配的 Agent Skills（强烈推荐）
+## 第 4～5 步：接入账号/状态钩子、远程主机 & 开启 macOS 权限
 
-Orca 内置了一套与当前客户端版本严格对齐的 **Skills 指南**，安装后，你的 Claude Code、Codex、Antigravity 等 Agent 就能准确识别并调用 Orca 的 Worktree、编排、浏览器、模拟器和 Computer Use 能力：
+地基打好后，下面这两步决定了你日常用起来到底「丝不丝滑」：
 
-```bash
-# 查看当前版本内置的所有 Skill
-orca skills list
+![第 4～5 步图解：接入 AI 账号/状态钩子与开启 macOS 后台控制权限](./03-accounts-hooks-macos.png)
 
-# 一键安装到本机全局 Agent Skills 目录
-orca skills install
+### 第 4 步：接入 AI 账号、确认状态钩子与 SSH 远程机
 
-# 每次升级 Orca 后，同步刷新 Skill 避免参数漂移
-orca skills update
-```
+#### 4.1 接入你的 AI 编程账号
 
-你也可以随时在终端里按需查阅任意一份 Skill 的完整 Markdown 指南（注意不要加 `--json`，以便保持可读的 Markdown 排版）：
+Orca 支持直接识别你本机已经登录好的 **Codex（OAuth / Pro 订阅）**、**Claude Code（订阅或 API Key）**、**Antigravity**、**OpenCode** 等账号，也支持托管多个账号随时切换：
 
 ```bash
-orca skills get orca-cli
-orca skills get computer-use
-orca skills get orca-per-workspace-env
+# 查看 Orca 当前识别到的所有账号与额度状态
+orca account list --json
+
+# 如果需要新增托管账号（比如工作号 + 个人号）
+orca account add
+
+# 切换新建 Agent 默认使用的账号
+orca account select
 ```
 
-常见内置 Skill 一览：
+当然，新手也可以直接在桌面端 **Settings ▸ Accounts** 里点按钮可视化登录，效果完全一样。
 
-- `orca-cli`：Worktree 管理、终端控制、Agent 交接与会话通信、内置浏览器
-- `orchestration`：多 Worker 监督编排、任务 DAG 与跨 Agent 评审
-- `orca-computer-use`：通过 `orca computer` 后台驱动本地桌面应用与外部浏览器
-- `orca-emulator` / `orca-emulator-android`：驱动 iOS Simulator 与 Android 模拟器
-- `orca-per-workspace-env`：配置按 Worktree 按需创建的云沙箱 / VM / SSH 运行环境
-- `orca-jira` / `orca-linear`：直接关联与流转 Jira / Linear 工单
-- `orca-plugin-authoring`：开发自定义 Orca 主题、侧边栏面板和事件钩子插件
+#### 4.2 认识自动生效的 `~/.orca/agent-hooks/`（超实用！）
+
+你在 Orca 里启动过 Claude Code、Codex 或 Antigravity 后，Orca 会自动在 `~/.orca/agent-hooks/` 目录里写入对应钩子脚本（如 `claude-hook.sh`、`claude-statusline.sh`、`codex-hook.sh`、`antigravity-hook.sh`）。
+
+你不需要手动去改这些脚本，只需要检查它们存在即可：
+
+```bash
+ls -la ~/.orca/agent-hooks/
+```
+
+有了它们，Orca 左侧栏就能用不同颜色状态灯实时告诉你每个任务的状态：**工作中 / 等待你确认 / 已完成**，再也不用逐个窗口翻日志。
+
+#### 4.3 顺手打通远程 SSH 开发机（如果有 Linux 服务器）
+
+如果你平时用 SSH 连远程开发机，Orca 会**自动读取你本机 `~/.ssh/config` 里配好的主机别名**，几乎零额外配置：
+
+```bash
+# 看看 Orca 已经发现的本机和所有 SSH 远程主机
+orca host list --json
+```
+
+只要 `~/.ssh/config` 里配好了免密登录（SSH Key），在 Orca 界面里直接选对应远程主机，就能像操作本地项目一样管理远程目录和 Agent。
+
+#### 4.4 顺手挑一套顺眼的主题（可选）
+
+Orca 默认自带官方主题插件（如 `GitHub Themes for Orca`、`VS Code Default Themes for Orca`），可以用下面命令查看，并在 **Settings ▸ Appearance** 里一键切换界面与终端配色：
+
+```bash
+orca plugin list --json
+```
 
 ---
 
-## 三、项目级核心配置：`orca.yaml`
+### 第 5 步：开启 macOS 双权限（解锁后台操作不抢焦点）
 
-当你在一个中大型仓库里频繁开多个 Worktree 并发跑 Agent 时，最大的痛点往往是：**每新建一个 Worktree，都要重新 `pnpm install` / `mvn compile`，既慢又占磁盘。**
+如果你希望 AI 在必要时能帮你操作本地桌面软件，或者在后台读取/操作已登录的浏览器页面（而且**不抢你当前的鼠标和窗口焦点**），一定要给 Orca 开齐下面两个 macOS 系统权限：
 
-在仓库根目录创建一个 **`orca.yaml`** 即可把这些重复动作彻底自动化：
+1. 打开 macOS **系统设置（System Settings） ▸ 隐私与安全性（Privacy & Security）**；
+2. 进入 **辅助功能（Accessibility）**：在列表里找到 **Orca** 并打开开关（如果没有就点左下角 `+` 从 `/Applications/Orca.app` 添加）；
+3. 返回上一级，进入 **录屏与系统录音（Screen Recording）**：同样找到 **Orca** 打开开关；
+4. 系统会提示「需要退出并重新打开 Orca 才能生效」，点**退出并重新打开**。
+
+重启 Orca 后，在终端跑下面一行命令验收：
+
+```bash
+orca computer capabilities --json
+```
+
+只要看到输出里出现下面两个关键字段，就说明后台控制能力彻底就绪了：
+
+```json
+{
+  "provider": "orca-computer-use-macos",
+  "supports": {
+    "input": { "background": true },
+    "observation": { "screenshot": true }
+  }
+}
+```
+
+:::important[使用原则提醒]
+能用普通终端命令、Git、API 或内置浏览器解决的事，永远优先走命令行；只有遇到「必须点原生软件界面」的场景，才调用 `orca computer`！并且涉及提交表单、删数据、付款等敏感动作，务必先人工确认。
+:::
+
+---
+
+## 第 6～7 步：配置项目 `orca.yaml`、打造专属 Bot 与日常 4 步闭环
+
+做到这里，你已经超过 80% 的用户了。接下来把**项目自动初始化**和**专属 AI Bot** 配好，日常效率会直接翻倍：
+
+![第 6～7 步图解：项目 orca.yaml、专属 Bot 记忆库与每日 4 步工作流](./04-config-bots-workflow.png)
+
+### 第 6 步：在你的项目根目录加上 `orca.yaml`
+
+每次新开一个 Worktree，如果都要重新 `pnpm install` 或手动拷 `.env`，会很浪费时间。直接在你的代码仓库根目录新建一个 **`orca.yaml`**（按自己技术栈裁剪即可）：
 
 ```yaml
-# 1. 在多个 Git Worktree 之间共享重型依赖或缓存目录，节省磁盘和初始化时间
+# 多个 Worktree 之间共享依赖和缓存目录（极速启动新分支）
 worktree:
   sharedDirectories:
     - node_modules
     - .cache
-    - target
+    # 如果是 Java / Rust 项目，也可以按需加上 target 或 .gradle
 
-# 2. 每次创建 Worktree 后自动执行的初始化脚本（例如生成 .env、校验依赖）
+# 每次新建 Worktree 时自动执行的初始化命令
 scripts:
   setup: |
-    echo "Initializing worktree..."
+    echo "正在初始化 Worktree 环境..."
     if [ ! -f .env ] && [ -f .env.example ]; then
       cp .env.example .env
+      echo "已自动复制 .env.example -> .env"
     fi
 
-# 3. 绑定在工作台里的项目级快捷命令
+# 显示在 Orca 快捷栏里的项目一键命令
 quickCommands:
-  - name: "启动本地开发"
+  - name: "启动本地预览"
     command: "pnpm dev"
-  - name: "运行全量测试"
+  - name: "代码检查与构建"
+    command: "pnpm build"
+  - name: "运行测试"
     command: "pnpm test"
-  - name: "类型检查与构建"
-    command: "pnpm check && pnpm build"
 ```
 
-### 进阶：按 Worktree 分配云沙箱 / 远程 VM（`environmentRecipes`）
-
-如果项目需要把每个 Worktree 跑到独立的远程容器、Vercel Sandbox、Fly / Modal 沙箱或指定 SSH 开发机上，可以在 `orca.yaml` 里声明 `environmentRecipes`，并利用内置诊断命令校验配置是否合法：
-
-```bash
-# 校验 orca.yaml 中的环境配方配置
-orca vm recipe doctor
-
-# 检查当前运行环境是否满足 Agent 执行要求
-orca vm env doctor
-```
-
-:::tip[安全建议]
-不要把 API Key、SSH 私钥或云账号 Token 硬编码进 `orca.yaml` 或提交到 Git 仓库。远程环境的认证凭证应通过镜像登录态、环境变量或密钥管理机制注入。
+:::tip[进阶：需要隔离云沙箱 / 临时 VM 怎么办？]
+如果团队项目要求每个 Worktree 跑到独立的云沙箱（如 Vercel Sandbox / Modal / Fly）或远程容器，还可以在 `orca.yaml` 中扩展 `environmentRecipes`，配完后用 `orca vm recipe doctor` 一键检查语法和生命周期脚本有没有问题。新手起步用上面那份基础模板就足够了！
 :::
 
 ---
 
-## 四、高频实战工作流与命令速查
+### 第 7 步：创建你的专属 AI Bot（带长期记忆 + 群聊协作）
 
-### 1. 并行开发与 Worktree 派发（Handoff）
+Orca 非常惊艳的一个隐藏玩法是 **Bots（专属数字员工 / 角色助手）**。每个创建好的 Bot 都会落盘在 **`~/.orca/bots/<你的bot名>/`** 下，目录结构极其清晰：
 
-在当前项目目录下，一条命令就能拉起独立分支的 Worktree 并自动启动指定 Agent 执行任务：
+```text
+~/.orca/bots/my-assistant/
+├── bot.json            # 核心元数据：绑定底层用哪个 Agent（如 codex / antigravity）
+├── SOUL.md             # 灵魂人设：定义它的角色定位、回答风格、沟通习惯
+├── MEMORY.md           # 长期记忆：记录你的项目规范、个人偏好、踩过的坑
+├── AGENTS.md           # 通用工作流规则与安全红线
+├── CLAUDE.md           # Claude 系专属补充规则
+├── memory/journal/     # 按月自动归档的上下文日志（例如 2026-12.md）
+└── skills/             # 这个 Bot 独享的私有技能目录
+```
+
+**新人最推荐的 2 个实用玩法：**
+
+1. **给高频场景建专职 Bot**：比如建一个「代码审查官 Bot」，在它的 `SOUL.md` 里写清「只挑真实 Bug、性能隐患和安全漏洞，不纠结无关代码格式」，在 `MEMORY.md` 里记下你们项目的数据库和接口规范——以后每次写完代码丢给它，不用重复贴几百字背景。
+2. **多模型群聊协作**：在 Orca 里把绑定不同底层模型的 Bot（例如一个 `Codex` 负责实现、一个 `Antigravity` 负责查资料和验收）拉进同一个 Bot 群聊，你可以像在团队群里 `@同事` 一样协同指挥它们！
+
+---
+
+## 日常实战：新人每天照着做的 4 步黄金闭环
+
+全部配置完成后，日常开发就只剩下面 4 个动作循环（界面点按钮和终端敲命令二选一即可）：
+
+### ① 为新需求开独立 Worktree
+
+在 Orca 界面点 **New Worktree**，或者直接在项目目录敲：
 
 ```bash
-# 创建独立 Worktree 并派发给指定 Agent（例如 codex / claude）
+# 开独立分支 Worktree，并直接把需求派给 codex（也可换 claude）
 orca worktree create \
-  --name feat-search-index \
+  --name feat-dark-mode \
   --no-parent \
   --agent codex \
-  --prompt "实现博客中文搜索高亮并补齐单元测试" \
+  --prompt "给设置页补充暗黑模式记忆，并补充单测验证" \
   --json
+```
 
-# 查看当前项目下所有 Worktree 状态与编排摘要
-orca worktree list --json
+### ② 并发盯进度、跨 Agent 沟通
+
+你可以马上再开第二个 Worktree 干别的事，随时一条命令全局巡检：
+
+```bash
+# 一眼看全所有 Worktree 和 Agent 的状态摘要
 orca worktree ps --json
+orca agent list --json
 
-# 任务合并完成后清理 Worktree
+# 不切窗直接读取某个 Agent 的最新回复
+orca agent read <orcaSessionId> --json
+
+# 临时补充要求（加 --now 可即时引导当前回合）
+orca agent send <orcaSessionId> "顺便检查一下移动端窄屏有没有溢出" --json
+```
+
+### ③ Diff 逐行审代码 + 内置浏览器验收
+
+等侧边栏状态灯变绿后：
+- 在 Orca 内置 **Diff 视图** 里逐行检查改动，有问题可以直接选中代码行加批注让 Agent 接着改；
+- 前端项目直接点开 Orca **内置浏览器**（或 iOS/Android 模拟器）看真实渲染效果。
+
+### ④ 合并分支并顺手清理 Worktree
+
+代码确认无误、提交并合并后，及时清理临时 Worktree 保持磁盘清爽：
+
+```bash
 orca worktree rm <worktree-id> --json
 ```
 
-### 2. 跨 Agent 协同：查看输出、发消息与全文检索
+---
 
-每个运行在 Orca 里的对话或终端 Agent 都有唯一的会话 ID（`orcaSessionId`），无需切窗肉眼盯屏：
+## 新手排障速查表（遇到报错先对照这里）
 
-```bash
-# 列出当前主机下所有活跃或已完成的 Agent 会话
-orca agent list --json
-
-# 读取指定 Agent 的最新回复/对话记录（不抢焦点、不拉起已休眠进程）
-orca agent read <orcaSessionId> --json
-
-# 给运行中的对话 Agent 追加指令（加 --now 可即时插队引导）
-orca agent send <orcaSessionId> "请顺便检查移动端断点样式" --json
-
-# 等待某次请求对应的回合执行完毕
-orca agent wait <requestId> --timeout 180 --json
-
-# 全文搜索过往所有 Agent 会话记录，快速翻找历史排障结论
-orca search "pagefind"
-```
-
-### 3. 后台 Computer Use（`orca computer`）
-
-当某个任务必须操作本地原生桌面应用（或已登录状态的外部浏览器窗口），且没有现成 CLI/API 时，可以用 `orca computer` 基于系统无障碍树在后台精准操作：
-
-```bash
-# 第一步：检查当前系统的 Computer Use 能力与权限就绪状态
-orca computer capabilities --json
-
-# 第二步：列出可操作的应用与窗口
-orca computer list-apps --json
-orca computer list-windows --app com.google.Chrome --json
-
-# 第三步：只读获取目标窗口的无障碍元素树（加 --no-screenshot 更省开销）
-orca computer get-app-state --app com.google.Chrome --no-screenshot --json
-
-# 按关键词快速过滤大窗口里的指定控件
-orca computer get-app-state --app com.apple.finder --query Downloads --json
-
-# 按元素索引执行点击（索引以最新一次快照返回为准）
-orca computer click --app com.google.Chrome --element-index 42 --json
-```
-
-:::important[macOS 权限提醒]
-首次在 macOS 上使用 `orca computer` 时，需要在 **系统设置 → 隐私与安全性** 中分别为 Orca 开启 **辅助功能（Accessibility）** 和 **录屏与系统录音（Screen Recording）** 权限，否则无法读取窗口控件树或截取窗口状态。
-:::
-
-### 4. 多账号管理、MCP、插件与定时自动化
-
-除了核心编码流，Orca 周边生态也全部可以通过同一套 CLI 管理：
-
-```bash
-# 托管多套 Agent 账号并切换默认启动账号
-orca account list
-orca account select
-
-# 查看已配置的 MCP Server 列表
-orca mcp list
-
-# 管理本地或远程配对的 Orca 运行时（跨机协作）
-orca serve                     # 在远程开发机启动无头 Orca Runtime
-orca environment list          # 查看已配对的远程运行环境
-
-# 创建与管理定时自动化任务
-orca automations list
-orca automations runs
-
-# 插件查看与管理
-orca plugin list
-```
+| 常见现象 | 原因 | 一行解决方式 |
+|---|---|---|
+| 敲 `orca` 报一堆 Plotly/图形参数错误 | 装成了同名软件 `brew install orca` | `brew uninstall orca && brew install --cask stablyai/orca/orca` |
+| `orca status` 提示 `runtime_unavailable` | Orca 桌面端还没启动或正在重启更新 | 先手动打开 Orca.app 等 5 秒再试 |
+| AI 助手调 `orca` 时提示未知子命令 | 升级 Orca 后旧版 Skill 没同步 | 运行 `orca skills update` 刷新技能文档 |
+| `orca computer` 报无权限或截不到图 | macOS 辅助功能 / 录屏未开或开完没重启 | 在「系统设置 → 隐私与安全性」开齐两项并重启 Orca |
+| `orca host list` 看不到远程服务器 | 本机 `~/.ssh/config` 没配 Host 别名 | 先在 `~/.ssh/config` 配好免密登录并测通 `ssh <别名>` |
+| 历史对话忘了在哪个窗口里 | 并发任务开太多找不到了 | 直接用 `orca search "关键词"` 全文搜所有历史会话 |
 
 ---
 
-## 五、日常使用最佳实践（少走弯路）
-
-1. **能用 CLI / API 解决的，不要动用 Computer Use**：文件读写、Git、构建测试、HTTP 接口直接走普通命令或 `orca-cli` 最快最稳；只有真正需要操作本地 GUI 窗口时再上 `orca computer`。
-2. **明确区分「全权交接」与「监督编排」**：如果只是把一个独立子需求甩给另一个分支的 Agent 去干，直接 `orca worktree create --no-parent` 交接即可；只有需要并行拆解并汇总多路结果时，才启用 `orchestration` 监督模式。
-3. **升级客户端后顺手刷新 Skills**：`brew upgrade --cask stablyai/orca/orca` 之后执行一次 `orca skills update`，可以确保所有 AI 助手拿到最新的命令契约。
-4. **善用 `--json` 标志**：手工排查看人类可读文本，交给脚本或 AI Agent 驱动时一律加 `--json`（只有 `orca skills get` 保持不加 `--json` 以输出标准 Markdown）。
-
----
-
-如果你也在用 Orca 或正在搭建自己的多 Agent 并发开发工作流，欢迎在下方评论区分享你的 `orca.yaml` 配置和踩坑经验！
+照着上面 7 步走完，你就已经拥有一套**隔离干净、状态可见、可跨机协作、还能沉淀个人记忆**的 Orca 多 Agent 开发工作台了。配置过程中如果你在某个步骤卡住了，欢迎直接在下方评论区贴出报错信息，我们一起排查！
