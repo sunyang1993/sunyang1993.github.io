@@ -1,18 +1,46 @@
 @tailwind components;
 
 @layer components {
+    .site-backdrop {
+        background-image:
+            radial-gradient(ellipse 80% 42% at 50% -10%, oklch(0.62 0.14 var(--hue) / 0.11), transparent 72%),
+            radial-gradient(circle at 1px 1px, oklch(0.25 0.02 var(--hue) / 0.05) 1px, transparent 0);
+        background-size: 100% 100%, 24px 24px;
+        mask-image: linear-gradient(to bottom, black 0%, black 42%, transparent 96%);
+        -webkit-mask-image: linear-gradient(to bottom, black 0%, black 42%, transparent 96%);
+    }
+
+    :is(.dark .site-backdrop) {
+        background-image:
+            radial-gradient(ellipse 80% 44% at 50% -10%, oklch(0.66 0.15 var(--hue) / 0.17), transparent 72%),
+            radial-gradient(circle at 1px 1px, rgba(255, 255, 255, 0.055) 1px, transparent 0);
+        background-size: 100% 100%, 24px 24px;
+    }
+
     .card-base {
-        @apply rounded-[var(--radius-large)] overflow-hidden bg-[var(--card-bg)] transition;
+        @apply rounded-[var(--radius-large)] overflow-hidden bg-[var(--card-bg)] border border-[var(--card-border)] transition-all duration-200;
+        box-shadow: var(--card-shadow);
     }
+
+    .card-interactive {
+        @apply card-base;
+        &:hover {
+            border-color: var(--card-border-hover);
+            box-shadow: var(--card-shadow-hover);
+        }
+    }
+
     h1, h2, h3, h4, h5, h6, p, a, span, li, ul, ol, blockquote, code, pre, table, th, td, strong {
-        @apply transition;
+        @apply transition-colors;
     }
+
     .card-shadow {
-        @apply drop-shadow-[0_2px_4px_rgba(0,0,0,0.005)]
+        box-shadow: var(--card-shadow);
     }
+
     .expand-animation {
         @apply relative before:ease-out before:transition active:bg-none hover:before:bg-[var(--btn-plain-bg-hover)] active:before:bg-[var(--btn-plain-bg-active)] z-0
-        before:absolute before:rounded-[inherit] before:inset-0 before:scale-[0.85] hover:before:scale-100 before:-z-10
+        before:absolute before:rounded-[inherit] before:inset-0 before:scale-[0.88] hover:before:scale-100 before:-z-10
     }
     .link {
         @apply transition rounded-md p-1 -m-1 expand-animation;
@@ -21,25 +49,25 @@
         @apply transition rounded-md p-1.5 -m-1.5 expand-animation;
     }
     .float-panel {
-        @apply top-[5.25rem] rounded-[var(--radius-large)] overflow-hidden bg-[var(--float-panel-bg)] transition shadow-xl dark:shadow-none
+        @apply top-[4.5rem] rounded-2xl overflow-hidden bg-[var(--float-panel-bg)] backdrop-blur-xl border border-[var(--card-border)] transition-all duration-200 shadow-xl dark:shadow-2xl dark:shadow-black/50
     }
     .float-panel-closed {
-        @apply -translate-y-1 opacity-0 pointer-events-none
+        @apply -translate-y-1.5 opacity-0 pointer-events-none
     }
     .search-panel mark {
-        @apply bg-transparent text-[var(--primary)]
+        @apply bg-transparent text-[var(--primary)] font-semibold
     }
 
     .btn-card {
-        @apply transition flex items-center justify-center bg-[var(--card-bg)] hover:bg-[var(--btn-card-bg-hover)]
+        @apply transition-all duration-200 flex items-center justify-center bg-[var(--card-bg)] border border-[var(--card-border)] hover:bg-[var(--btn-card-bg-hover)] hover:border-[var(--card-border-hover)]
         active:bg-[var(--btn-card-bg-active)]
     }
     .btn-card.disabled {
-        @apply pointer-events-none text-black/10 dark:text-white/10
+        @apply pointer-events-none opacity-35
     }
     .btn-plain {
         @apply transition relative flex items-center justify-center bg-none
-        text-black/75 hover:text-[var(--primary)] dark:text-white/75 dark:hover:text-[var(--primary)];
+        text-slate-700 hover:text-[var(--primary)] dark:text-slate-300 dark:hover:text-[var(--primary)];
         &:not(.scale-animation) {
             @apply hover:bg-[var(--btn-plain-bg-hover)] active:bg-[var(--btn-plain-bg-active)]
         }
@@ -52,7 +80,7 @@
     }
     .btn-regular {
         @apply transition flex items-center justify-center bg-[var(--btn-regular-bg)] hover:bg-[var(--btn-regular-bg-hover)] active:bg-[var(--btn-regular-bg-active)]
-        text-[var(--btn-content)] dark:text-white/75
+        text-[var(--btn-content)] dark:text-white/85
     }
 
     .link-underline {
@@ -66,7 +94,7 @@
     }
 
     #toc-inner-wrapper {
-        mask-image: linear-gradient(to bottom, transparent 0%, black 2rem, black calc(100% - 2rem), transparent 100%);
+        mask-image: linear-gradient(to bottom, transparent 0%, black 1.75rem, black calc(100% - 1.75rem), transparent 100%);
     }
 
     .hide-scrollbar {
@@ -78,24 +106,24 @@
     }
 
     .text-90 {
-        @apply text-black/90 dark:text-white/90
+        @apply text-slate-900 dark:text-slate-100
     }
     .text-75 {
-        @apply text-black/75 dark:text-white/75
+        @apply text-slate-600 dark:text-slate-300
     }
     .text-50 {
-        @apply text-black/50 dark:text-white/50
+        @apply text-slate-500 dark:text-slate-400
     }
     .text-30 {
-        @apply text-black/30 dark:text-white/30
+        @apply text-slate-400 dark:text-slate-500
     }
     .text-25 {
-        @apply text-black/25 dark:text-white/25
+        @apply text-slate-300 dark:text-slate-600
     }
 
     .meta-icon {
-        @apply w-8 h-8 transition rounded-md flex items-center justify-center bg-[var(--btn-regular-bg)]
-        text-[var(--btn-content)] mr-2
+        @apply w-6 h-6 transition rounded-md flex items-center justify-center bg-[var(--btn-regular-bg)]
+        text-[var(--btn-content)] mr-1.5
     }
     .with-divider {
         @apply before:content-['/'] before:ml-1.5 before:mr-1.5 before:text-[var(--meta-divider)] before:text-sm

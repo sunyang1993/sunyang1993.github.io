@@ -85,7 +85,28 @@ onMount(async () => {
 });
 </script>
 
-<div class="card-base px-8 py-6">
+<div class="card-base px-6 sm:px-8 py-6 sm:py-7">
+    <div class="mb-5 pb-4 border-b border-[var(--line-divider)] flex flex-wrap items-end justify-between gap-2">
+        <div>
+            <div class="font-mono text-[0.7rem] uppercase tracking-[0.16em] text-[var(--primary)] font-semibold">
+                Archive Timeline
+            </div>
+            <h1 class="text-xl sm:text-2xl font-bold text-90 tracking-tight mt-1">
+                {#if categories.length > 0}
+                    分类：{categories.join(" / ")}
+                {:else if tags.length > 0}
+                    标签：#{tags.join(" #")}
+                {:else}
+                    全部文章归档
+                {/if}
+            </h1>
+        </div>
+        {#if categories.length > 0 || tags.length > 0}
+            <a href="/archive/" class="text-xs font-medium text-[var(--primary)] hover:underline">
+                清除筛选 · 查看全部
+            </a>
+        {/if}
+    </div>
     {#each groups as group}
         <div>
             <div class="flex flex-row w-full items-center h-[3.75rem]">

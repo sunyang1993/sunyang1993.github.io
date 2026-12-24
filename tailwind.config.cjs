@@ -6,7 +6,21 @@ module.exports = {
   theme: {
     extend: {
       fontFamily: {
-        sans: ["Roboto", "sans-serif", ...defaultTheme.fontFamily.sans],
+        sans: [
+          '"PingFang SC"',
+          '"Hiragino Sans GB"',
+          '"Noto Sans SC"',
+          '"Microsoft YaHei"',
+          "-apple-system",
+          "BlinkMacSystemFont",
+          '"Segoe UI"',
+          ...defaultTheme.fontFamily.sans,
+        ],
+        mono: [
+          '"JetBrains Mono Variable"',
+          '"JetBrains Mono"',
+          ...defaultTheme.fontFamily.mono,
+        ],
       },
     },
   },

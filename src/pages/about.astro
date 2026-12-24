@@ -1,7 +1,10 @@
 ---
-
+import { Image } from "astro:assets";
 import { getEntry, render } from "astro:content";
 import Markdown from "@components/misc/Markdown.astro";
+import { Icon } from "astro-icon/components";
+import avatarImg from "../assets/images/avatar.jpg";
+import { profileConfig, siteConfig } from "../config";
 import I18nKey from "../i18n/i18nKey";
 import { i18n } from "../i18n/translation";
 import MainGridLayout from "../layouts/MainGridLayout.astro";
@@ -14,12 +17,52 @@ if (!aboutPost) {
 
 const { Content } = await render(aboutPost);
 ---
+
 <MainGridLayout title={i18n(I18nKey.about)} description={i18n(I18nKey.about)}>
-    <div class="flex w-full rounded-[var(--radius-large)] overflow-hidden relative min-h-32">
-        <div class="card-base z-10 px-9 py-6 relative w-full ">
-            <Markdown class="mt-2">
-                <Content />
-            </Markdown>
-        </div>
-    </div>
+	<div class="flex flex-col gap-5 w-full">
+		<!-- Author Identity Banner -->
+		<div class="card-base p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5">
+			<div class="flex items-center gap-4">
+				<div class="w-16 h-16 rounded-2xl overflow-hidden ring-2 ring-[var(--card-border)] shrink-0 shadow-sm">
+					<Image
+						src={avatarImg}
+						alt={profileConfig.name}
+						width={128}
+						height={128}
+						class="w-full h-full object-cover"
+					/>
+				</div>
+				<div>
+					<div class="font-mono text-[0.7rem] uppercase tracking-widest text-[var(--primary)] font-semibold">
+						About Author
+					</div>
+					<h1 class="text-xl sm:text-2xl font-bold text-90 tracking-tight mt-0.5">
+						{profileConfig.name} · {siteConfig.title}
+					</h1>
+					<p class="text-sm text-75 mt-1">{profileConfig.bio}</p>
+				</div>
+			</div>
+
+			<div class="flex items-center gap-2">
+				{profileConfig.links.map((item) => (
+					<a
+						href={item.url}
+						target="_blank"
+						rel="noopener noreferrer"
+						class="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl text-xs font-mono font-medium bg-[var(--surface-subtle)] hover:bg-[var(--primary-soft)] text-75 hover:text-[var(--primary)] border border-[var(--card-border)] transition-colors"
+					>
+						<Icon name={item.icon} class="text-sm" />
+						<span>{item.name}</span>
+					</a>
+				))}
+			</div>
+		</div>
+
+		<!-- Markdown Body -->
+		<div class="card-base z-10 px-6 sm:px-9 md:px-11 py-7 sm:py-9 relative w-full">
+			<Markdown class="mt-0">
+				<Content />
+			</Markdown>
+		</div>
+	</div>
 </MainGridLayout>

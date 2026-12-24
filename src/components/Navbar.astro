@@ -1,9 +1,11 @@
 ---
+import { Image } from "astro:assets";
 import { Icon } from "astro-icon/components";
-import { navBarConfig, siteConfig } from "../config";
+import avatarImg from "../assets/images/avatar.jpg";
+import { navBarConfig, profileConfig, siteConfig } from "../config";
 import { LinkPresets } from "../constants/link-presets";
 import { LinkPreset, type NavBarLink } from "../types/config";
-import { url } from "../utils/url-utils";
+import { pathsEqual, url } from "../utils/url-utils";
 import LightDarkSwitch from "./LightDarkSwitch.svelte";
 import Search from "./Search.svelte";
 import DisplaySettings from "./widget/DisplaySettings.svelte";
@@ -19,123 +21,201 @@ let links: NavBarLink[] = navBarConfig.links.map(
 		return item;
 	},
 );
+
+const currentPath = Astro.url.pathname;
 ---
-<div id="navbar" class="z-50 onload-animation">
-    <div class="absolute h-8 left-0 right-0 -top-8 bg-[var(--card-bg)] transition"></div> <!-- used for onload animation -->
-    <div class:list={[
-        className,
-        "card-base !overflow-visible max-w-[var(--page-width)] h-[4.5rem] !rounded-t-none mx-auto flex items-center justify-between px-4"]}>
-        <a href={url('/')} class="btn-plain scale-animation rounded-lg h-[3.25rem] px-5 font-bold active:scale-95">
-            <div class="flex flex-row text-[var(--primary)] items-center text-md">
-                <Icon name="material-symbols:home-outline-rounded" class="text-[1.75rem] mb-1 mr-2" />
-                {siteConfig.title}
-            </div>
-        </a>
-        <div class="hidden md:flex">
-            {links.map((l) => {
-                return <a aria-label={l.name} href={l.external ? l.url : url(l.url)} target={l.external ? "_blank" : null}
-                          class="btn-plain scale-animation rounded-lg h-11 font-bold px-5 active:scale-95"
-                >
-                    <div class="flex items-center">
-                        {l.name}
-                        {l.external && <Icon name="fa6-solid:arrow-up-right-from-square" class="text-[0.875rem] transition -translate-y-[1px] ml-1 text-black/[0.2] dark:text-white/[0.2]"></Icon>}
-                    </div>
-                </a>;
-            })}
-        </div>
-        <div class="flex">
-            <!--<SearchPanel client:load>-->
-            <Search client:only="svelte"></Search>
-            {!siteConfig.themeColor.fixed && (
-                    <button aria-label="Display Settings" class="btn-plain scale-animation rounded-lg h-11 w-11 active:scale-90" id="display-settings-switch">
-                        <Icon name="material-symbols:palette-outline" class="text-[1.25rem]"></Icon>
-                    </button>
-            )}
-            <LightDarkSwitch client:only="svelte"></LightDarkSwitch>
-            <button aria-label="Menu" name="Nav Menu" class="btn-plain scale-animation rounded-lg w-11 h-11 active:scale-90 md:!hidden" id="nav-menu-switch">
-                <Icon name="material-symbols:menu-rounded" class="text-[1.25rem]"></Icon>
-            </button>
-        </div>
-        <NavMenuPanel links={links}></NavMenuPanel>
-        <DisplaySettings client:only="svelte"></DisplaySettings>
-    </div>
+
+<div id="navbar" class="z-50 onload-animation relative">
+	<nav
+		aria-label="Primary Navigation"
+		class:list={[
+			className,
+			"w-full h-14 sm:h-[3.75rem] px-3 sm:px-4 rounded-2xl flex items-center justify-between gap-2 relative",
+			"bg-[var(--navbar-bg)] backdrop-blur-xl border border-[var(--card-border)]",
+			"shadow-[0_8px_30px_-14px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_32px_-12px_rgba(0,0,0,0.65)]",
+			"transition-all duration-200",
+		]}
+	>
+		<!-- Brand Lockup -->
+		<a
+			href={url("/")}
+			class="group flex items-center gap-2.5 rounded-xl px-1.5 py-1 -ml-1 hover:bg-[var(--btn-plain-bg-hover)] transition-colors shrink-0"
+		>
+			<div class="w-8 h-8 rounded-[9px] overflow-hidden ring-1 ring-black/10 dark:ring-white/15 shadow-sm shrink-0">
+				<Image
+					src={avatarImg}
+					alt={profileConfig.name}
+					width={64}
+					height={64}
+					class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+				/>
+			</div>
+			<div class="flex items-baseline gap-2">
+				<span class="font-bold tracking-tight text-[0.95rem] text-90 group-hover:text-[var(--primary)] transition-colors">
+					{profileConfig.name}
+				</span>
+				<span class="hidden sm:inline font-mono text-xs text-30">/</span>
+				<span class="hidden sm:inline text-xs font-medium text-50 tracking-wide">
+					技术笔记
+				</span>
+			</div>
+		</a>
+
+		<!-- Desktop Navigation Links -->
+		<div class="hidden md:flex items-center gap-1" id="navbar-links">
+			{links.map((l) => {
+				const href = l.external ? l.url : url(l.url);
+				const isActive = !l.external && pathsEqual(currentPath, href);
+				return (
+					<a
+						aria-label={l.name}
+						href={href}
+						data-nav-link={!l.external ? href : null}
+						target={l.external ? "_blank" : null}
+						rel={l.external ? "noopener noreferrer" : null}
+						class:list={[
+							"inline-flex items-center gap-1 h-9 px-3.5 rounded-xl text-[0.875rem] font-medium transition-all duration-150",
+							isActive
+								? "nav-link-active bg-[var(--primary-soft)] text-[var(--primary)] font-semibold"
+								: "text-75 hover:text-90 hover:bg-[var(--btn-plain-bg-hover)]",
+						]}
+					>
+						<span>{l.name}</span>
+						{l.external && (
+							<Icon
+								name="fa6-solid:arrow-up-right-from-square"
+								class="text-[0.68rem] opacity-45 -translate-y-[0.5px]"
+							/>
+						)}
+					</a>
+				);
+			})}
+		</div>
+
+		<!-- Right Utility Controls -->
+		<div class="flex items-center gap-1 shrink-0">
+			<Search client:only="svelte" />
+			{!siteConfig.themeColor.fixed && (
+				<button
+					aria-label="Display Settings"
+					title="调整主题色调"
+					class="btn-plain scale-animation rounded-xl h-9 w-9 active:scale-90"
+					id="display-settings-switch"
+				>
+					<Icon name="material-symbols:palette-outline" class="text-[1.15rem]" />
+				</button>
+			)}
+			<LightDarkSwitch client:only="svelte" />
+			<button
+				aria-label="Menu"
+				name="Nav Menu"
+				class="btn-plain scale-animation rounded-xl w-9 h-9 active:scale-90 md:!hidden"
+				id="nav-menu-switch"
+			>
+				<Icon name="material-symbols:menu-rounded" class="text-[1.25rem]" />
+			</button>
+		</div>
+
+		<NavMenuPanel links={links} />
+		<DisplaySettings client:only="svelte" />
+	</nav>
 </div>
 
 <script>
 function switchTheme() {
-    if (localStorage.theme === 'dark') {
-        document.documentElement.classList.remove('dark');
-        localStorage.theme = 'light';
-    } else {
-        document.documentElement.classList.add('dark');
-        localStorage.theme = 'dark';
-    }
+	if (localStorage.theme === "dark") {
+		document.documentElement.classList.remove("dark");
+		localStorage.theme = "light";
+	} else {
+		document.documentElement.classList.add("dark");
+		localStorage.theme = "dark";
+	}
 }
 
 function loadButtonScript() {
-    let switchBtn = document.getElementById("scheme-switch");
-    if (switchBtn) {
-        switchBtn.onclick = function () {
-            switchTheme()
-        };
-    }
+	let switchBtn = document.getElementById("scheme-switch");
+	if (switchBtn) {
+		switchBtn.onclick = function () {
+			switchTheme();
+		};
+	}
 
-    let settingBtn = document.getElementById("display-settings-switch");
-    if (settingBtn) {
-        settingBtn.onclick = function () {
-            let settingPanel = document.getElementById("display-setting");
-            if (settingPanel) {
-                settingPanel.classList.toggle("float-panel-closed");
-            }
-        };
-    }
+	let settingBtn = document.getElementById("display-settings-switch");
+	if (settingBtn) {
+		settingBtn.onclick = function () {
+			let settingPanel = document.getElementById("display-setting");
+			if (settingPanel) {
+				settingPanel.classList.toggle("float-panel-closed");
+			}
+		};
+	}
 
-    let menuBtn = document.getElementById("nav-menu-switch");
-    if (menuBtn) {
-        menuBtn.onclick = function () {
-            let menuPanel = document.getElementById("nav-menu-panel");
-            if (menuPanel) {
-                menuPanel.classList.toggle("float-panel-closed");
-            }
-        };
-    }
+	let menuBtn = document.getElementById("nav-menu-switch");
+	if (menuBtn) {
+		menuBtn.onclick = function () {
+			let menuPanel = document.getElementById("nav-menu-panel");
+			if (menuPanel) {
+				menuPanel.classList.toggle("float-panel-closed");
+			}
+		};
+	}
 }
 
 loadButtonScript();
+
+function syncActiveNav() {
+	const current = window.location.pathname.replace(/\/+$/, "") || "/";
+	document.querySelectorAll<HTMLAnchorElement>("#navbar-links a[data-nav-link]").forEach((el) => {
+		const target = (el.dataset.navLink || "").replace(/\/+$/, "") || "/";
+		const active = current === target;
+		el.classList.toggle("bg-[var(--primary-soft)]", active);
+		el.classList.toggle("text-[var(--primary)]", active);
+		el.classList.toggle("font-semibold", active);
+		el.classList.toggle("text-75", !active);
+	});
+}
+
+syncActiveNav();
+const bindNavSwup = () => {
+	(window as unknown as { swup?: { hooks?: { on: (e: string, cb: () => void) => void } } }).swup?.hooks?.on("page:view", syncActiveNav);
+};
+if ((window as unknown as { swup?: { hooks?: unknown } }).swup?.hooks) {
+	bindNavSwup();
+} else {
+	document.addEventListener("swup:enable", bindNavSwup);
+}
 </script>
 
 {import.meta.env.PROD && <script is:inline define:vars={{scriptUrl: url('/pagefind/pagefind.js')}}>
 async function loadPagefind() {
-    try {
-        const response = await fetch(scriptUrl, { method: 'HEAD' });
-        if (!response.ok) {
-            throw new Error(`Pagefind script not found: ${response.status}`);
-        }
+	try {
+		const response = await fetch(scriptUrl, { method: "HEAD" });
+		if (!response.ok) {
+			throw new Error(`Pagefind script not found: ${response.status}`);
+		}
 
-        const pagefind = await import(scriptUrl);
+		const pagefind = await import(scriptUrl);
 
-        await pagefind.options({
-            excerptLength: 20
-        });
+		await pagefind.options({
+			excerptLength: 20,
+		});
 
-        window.pagefind = pagefind;
+		window.pagefind = pagefind;
 
-        document.dispatchEvent(new CustomEvent('pagefindready'));
-        console.log('Pagefind loaded and initialized successfully, event dispatched.');
-    } catch (error) {
-        console.error('Failed to load Pagefind:', error);
-        window.pagefind = {
-            search: () => Promise.resolve({ results: [] }),
-            options: () => Promise.resolve(),
-        };
-        document.dispatchEvent(new CustomEvent('pagefindloaderror'));
-        console.log('Pagefind load error, event dispatched.');
-    }
+		document.dispatchEvent(new CustomEvent("pagefindready"));
+	} catch (error) {
+		console.error("Failed to load Pagefind:", error);
+		window.pagefind = {
+			search: () => Promise.resolve({ results: [] }),
+			options: () => Promise.resolve(),
+		};
+		document.dispatchEvent(new CustomEvent("pagefindloaderror"));
+	}
 }
 
-if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', loadPagefind);
+if (document.readyState === "loading") {
+	document.addEventListener("DOMContentLoaded", loadPagefind);
 } else {
-    loadPagefind();
+	loadPagefind();
 }
 </script>}

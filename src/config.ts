@@ -16,7 +16,7 @@ export const siteConfig: SiteConfig = {
 		fixed: false, // Allow visitors to customize hue
 	},
 	banner: {
-		enable: true,
+		enable: false,
 		src: "assets/images/banner.jpg",
 		position: "center",
 		credit: {

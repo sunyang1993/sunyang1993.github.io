@@ -3,26 +3,61 @@ import type { CollectionEntry } from "astro:content";
 import { getPostUrlBySlug } from "@utils/url-utils";
 import PostCard from "./PostCard.astro";
 
-const { page } = Astro.props;
+interface Props {
+	page: {
+		data: CollectionEntry<"posts">[];
+		start: number;
+	};
+	isFirstPage?: boolean;
+}
 
-let delay = 0;
-const interval = 50;
+const { page, isFirstPage = false } = Astro.props;
+
+const featuredPost = isFirstPage && page.data.length > 0 ? page.data[0] : null;
+const gridPosts = featuredPost ? page.data.slice(1) : page.data;
+const interval = 60;
 ---
-<div class="transition flex flex-col rounded-[var(--radius-large)] bg-[var(--card-bg)] py-1 md:py-0 md:bg-transparent md:gap-4 mb-4">
-    {page.data.map((entry: CollectionEntry<"posts">) => (
-        <PostCard
-                entry={entry}
-                title={entry.data.title}
-                tags={entry.data.tags}
-                category={entry.data.category}
-                published={entry.data.published}
-                updated={entry.data.updated}
-                url={getPostUrlBySlug(entry.slug)}
-                image={entry.data.image}
-                description={entry.data.description}
-                draft={entry.data.draft}
-                class:list="onload-animation"
-                style={`animation-delay: calc(var(--content-delay) + ${delay++ * interval}ms);`}
-        ></PostCard>
-    ))}
+
+<div class="flex flex-col gap-6">
+	{featuredPost && (
+		<PostCard
+			entry={featuredPost}
+			title={featuredPost.data.title}
+			tags={featuredPost.data.tags}
+			category={featuredPost.data.category}
+			published={featuredPost.data.published}
+			updated={featuredPost.data.updated}
+			url={getPostUrlBySlug(featuredPost.slug)}
+			image={featuredPost.data.image}
+			description={featuredPost.data.description}
+			draft={featuredPost.data.draft}
+			featured={true}
+			index={1}
+			class="onload-animation"
+			style="animation-delay: calc(var(--content-delay) + 60ms);"
+		/>
+	)}
+
+	{gridPosts.length > 0 && (
+		<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+			{gridPosts.map((entry: CollectionEntry<"posts">, idx: number) => (
+				<PostCard
+					entry={entry}
+					title={entry.data.title}
+					tags={entry.data.tags}
+					category={entry.data.category}
+					published={entry.data.published}
+					updated={entry.data.updated}
+					url={getPostUrlBySlug(entry.slug)}
+					image={entry.data.image}
+					description={entry.data.description}
+					draft={entry.data.draft}
+					featured={false}
+					index={(featuredPost ? 2 : page.start + 1) + idx}
+					class="onload-animation"
+					style={`animation-delay: calc(var(--content-delay) + ${(idx + 2) * interval}ms);`}
+				/>
+			))}
+		</div>
+	)}
 </div>

@@ -1,23 +1,58 @@
 ---
 import type { GetStaticPaths } from "astro";
+import { Icon } from "astro-icon/components";
 import Pagination from "../components/control/Pagination.astro";
+import HomeHero from "../components/HomeHero.astro";
+import HomeTopics from "../components/HomeTopics.astro";
 import PostPage from "../components/PostPage.astro";
 import { PAGE_SIZE } from "../constants/constants";
 import MainGridLayout from "../layouts/MainGridLayout.astro";
 import { getSortedPosts } from "../utils/content-utils";
+import { url } from "../utils/url-utils";
 
 export const getStaticPaths = (async ({ paginate }) => {
 	const allBlogPosts = await getSortedPosts();
 	return paginate(allBlogPosts, { pageSize: PAGE_SIZE });
 }) satisfies GetStaticPaths;
-// https://github.com/withastro/astro/issues/6507#issuecomment-1489916992
 
 const { page } = Astro.props;
-
+const isFirstPage = page.currentPage === 1;
 const len = page.data.length;
 ---
 
-<MainGridLayout>
-    <PostPage page={page}></PostPage>
-    <Pagination class="mx-auto onload-animation" page={page} style={`animation-delay: calc(var(--content-delay) + ${(len)*50}ms)`}></Pagination>
+<MainGridLayout wide={true}>
+	{isFirstPage && <HomeHero />}
+
+	<div class="flex items-end justify-between gap-4 mb-5 onload-animation" style="animation-delay: calc(var(--content-delay) + 40ms);">
+		<div>
+			<div class="font-mono text-[0.7rem] uppercase tracking-[0.16em] text-[var(--primary)] font-semibold">
+				{isFirstPage ? "Selected & Latest" : `Archive · Page ${page.currentPage}`}
+			</div>
+			<h2 class="text-xl sm:text-2xl font-bold tracking-tight text-90 mt-1">
+				{isFirstPage ? "最新文章" : `第 ${page.currentPage} 页文章`}
+			</h2>
+		</div>
+		<a
+			href={url("/archive/")}
+			class="group inline-flex items-center gap-1 text-sm font-medium text-50 hover:text-[var(--primary)] transition-colors"
+		>
+			<span>时间线归档</span>
+			<Icon
+				name="material-symbols:arrow-forward-rounded"
+				class="text-base transition-transform duration-200 group-hover:translate-x-0.5"
+			/>
+		</a>
+	</div>
+
+	<PostPage page={page} isFirstPage={isFirstPage} />
+
+	{page.lastPage > 1 && (
+		<Pagination
+			class="mx-auto mt-8 onload-animation"
+			page={page}
+			style={`animation-delay: calc(var(--content-delay) + ${len * 50}ms)`}
+		/>
+	)}
+
+	{isFirstPage && <HomeTopics />}
 </MainGridLayout>

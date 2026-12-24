@@ -9,7 +9,7 @@ html.is-animating .transition-swup-fade {
 /* Fade-in animations for components */
 @keyframes fade-in-up {
     0% {
-        transform: translateY(2rem);
+        transform: translateY(0.85rem);
         opacity: 0;
     }
     100% {
@@ -21,7 +21,7 @@ html.is-animating .transition-swup-fade {
 /* Main components */
 .onload-animation {
     opacity: 0;
-    animation: 300ms fade-in-up;
+    animation: 360ms cubic-bezier(0.16, 1, 0.3, 1) fade-in-up;
     animation-fill-mode: forwards;
 }
 #navbar {
