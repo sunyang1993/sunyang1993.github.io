@@ -42,18 +42,28 @@ export const navBarConfig: NavBarConfig = {
 			url: "https://github.com/sunyang1993",
 			external: true,
 		},
+		{
+			name: "爱发电",
+			url: "https://ifdian.net/a/sunyangai",
+			external: true,
+		},
 	],
 };
 
 export const profileConfig: ProfileConfig = {
 	avatar: "assets/images/avatar.jpg",
 	name: "SunYang",
-	bio: "专注 AI 编程工作流、工程效率与系统排障实践。",
+	bio: "专注 AI 编程工作流、工程效率与系统排障实践｜已入驻爱发电（AI价值内容服务）。",
 	links: [
 		{
 			name: "GitHub",
 			icon: "fa6-brands:github",
 			url: "https://github.com/sunyang1993",
+		},
+		{
+			name: "爱发电",
+			icon: "fa6-solid:bolt",
+			url: "https://ifdian.net/a/sunyangai",
 		},
 	],
 };

@@ -18,3 +18,9 @@
 - 评论：[Giscus](https://giscus.app/)（基于 GitHub Discussions，支持明暗主题自动切换）
 
 欢迎在文章下方留言交流，或通过 [GitHub](https://github.com/sunyang1993) 联系我。
+
+---
+
+### 支持创作与资源速查包
+
+我已正式入驻 **爱发电**（创作者主页：[AI价值内容服务 · https://ifdian.net/a/sunyangai](https://ifdian.net/a/sunyangai)），欢迎获取配套的《2026 开源效率神器与 AI 编程实战速查包》（含 24 张 1600px 高清暗黑架构图、一键命令手册与配置模板）。
