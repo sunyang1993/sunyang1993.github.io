@@ -1,0 +1,149 @@
+---
+import { Icon } from "astro-icon/components";
+import {
+	affiliateDisclosure,
+	resolveAffiliateItems,
+} from "../data/monetization";
+import { url } from "../utils/url-utils";
+
+interface Props {
+	slug: string;
+	tags?: string[];
+	category?: string | null;
+	affiliateGroup?: string;
+	hideAffiliate?: boolean;
+	class?: string;
+}
+
+const {
+	slug,
+	tags = [],
+	category = "",
+	affiliateGroup,
+	hideAffiliate = false,
+	class: className = "",
+} = Astro.props;
+
+const resolved = resolveAffiliateItems({
+	slug,
+	tags,
+	category,
+	affiliateGroup,
+	hideAffiliate,
+});
+
+const hasAffiliateLink =
+	resolved?.items.some((item) => item.isAffiliate) ?? false;
+---
+
+{resolved && resolved.items.length > 0 && (
+	<section
+		aria-label="实战推荐资源与服务"
+		class:list={[
+			"my-7 rounded-2xl border border-[var(--card-border)] bg-[var(--surface-subtle)] p-5 sm:p-6 onload-animation",
+			className,
+		]}
+	>
+		<!-- Header -->
+		<div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+			<div class="flex items-center gap-2">
+				<span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-[var(--primary-soft)] text-[var(--primary)]">
+					<Icon name="material-symbols:recommend-outline" class="text-base" />
+				</span>
+				<div>
+					<h2 class="text-sm sm:text-[0.95rem] font-bold text-90 leading-tight">
+						实战配套资源推荐
+					</h2>
+					<p class="text-[0.72rem] text-50 mt-0.5">
+						跟着本文动手部署或复现时，推荐搭配以下稳定基础设施与速查包
+					</p>
+				</div>
+			</div>
+			<a
+				href={url("/services/")}
+				class="inline-flex items-center gap-1 text-xs font-medium text-[var(--primary)] hover:underline underline-offset-4"
+			>
+				<span>需要一对一代部署？</span>
+				<Icon name="material-symbols:arrow-forward-rounded" class="text-sm" />
+			</a>
+		</div>
+
+		<!-- Cards Grid -->
+		<div
+			class:list={[
+				"grid grid-cols-1 gap-3.5",
+				resolved.items.length === 2 ? "md:grid-cols-2" : "md:grid-cols-3",
+			]}
+		>
+			{resolved.items.map((item) => (
+				<a
+					href={item.url}
+					target="_blank"
+					rel={
+						item.isAffiliate
+							? "sponsored nofollow noopener noreferrer"
+							: "noopener noreferrer"
+					}
+					class="group flex flex-col justify-between rounded-xl border border-[var(--card-border)] bg-[var(--card-bg)] p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--primary)] hover:shadow-sm"
+				>
+					<div>
+						<div class="flex flex-wrap items-center justify-between gap-1.5 mb-2">
+							<span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-[var(--primary-soft)] text-[var(--primary)] shrink-0">
+								<Icon name={item.icon} class="text-sm" />
+							</span>
+							<span class="shrink-0 text-[0.68rem] font-mono px-2 py-0.5 rounded-md bg-[var(--primary-soft)] text-[var(--primary)] font-medium">
+								{item.badge}
+							</span>
+						</div>
+
+						<div class="font-bold text-sm text-90 leading-snug mb-1.5 group-hover:text-[var(--primary)] transition-colors">
+							{item.name}
+						</div>
+
+						<p class="text-xs font-medium text-75 leading-snug mb-2">
+							{item.tagline}
+						</p>
+						<p class="text-xs text-50 leading-relaxed mb-3">
+							{item.description}
+						</p>
+
+						<ul class="space-y-1 mb-3.5">
+							{item.highlights.map((hl) => (
+								<li class="flex items-start gap-1.5 text-[0.72rem] text-75">
+									<Icon
+										name="material-symbols:check-circle-outline-rounded"
+										class="text-xs text-[var(--primary)] shrink-0 mt-0.5"
+									/>
+									<span>{hl}</span>
+								</li>
+							))}
+						</ul>
+					</div>
+
+					<div class="pt-2.5 border-t border-[var(--line-divider)] flex items-center justify-between text-xs font-semibold text-[var(--primary)]">
+						<span>{item.ctaText}</span>
+						<Icon
+							name="fa6-solid:arrow-up-right-from-square"
+							class="text-[0.68rem] opacity-75 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+						/>
+					</div>
+				</a>
+			))}
+		</div>
+
+		<!-- Compliance Disclosure + Services CTA Strip -->
+		<div class="mt-4 pt-3 border-t border-[var(--line-divider)] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[0.7rem] text-50 leading-relaxed">
+			{hasAffiliateLink ? (
+				<p class="flex items-start gap-1.5">
+					<Icon
+						name="material-symbols:info-outline-rounded"
+						class="text-sm shrink-0 mt-0.5 opacity-75"
+					/>
+					<span>{affiliateDisclosure}</span>
+				</p>
+			) : (
+				<p>感谢支持本站持续产出高质量的开源工具与 AI 工程实践内容。</p>
+			)}
+		</div>
+	</section>
+)}

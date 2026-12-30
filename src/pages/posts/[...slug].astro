@@ -1,5 +1,6 @@
 ---
 import path from "node:path";
+import AffiliateRecommend from "@components/AffiliateRecommend.astro";
 import Comments from "@components/misc/Comments.astro";
 import License from "@components/misc/License.astro";
 import Markdown from "@components/misc/Markdown.astro";
@@ -120,6 +121,14 @@ const jsonLd = {
 			<Markdown class="mb-8 markdown-content onload-animation">
 				<Content />
 			</Markdown>
+
+			<AffiliateRecommend
+				slug={entry.slug}
+				tags={entry.data.tags}
+				category={entry.data.category}
+				affiliateGroup={entry.data.affiliateGroup}
+				hideAffiliate={entry.data.hideAffiliate}
+			/>
 
 			{licenseConfig.enable && (
 				<License
