@@ -81,10 +81,10 @@ export const affiliateItems: Record<string, AffiliateItem> = {
 		tagline: "全球 30+ 机房，按需开关机测试不心疼",
 		description:
 			"支持东京、新加坡、硅谷等丰富机房，适合部署轻量自托管服务、监控告警与海外边缘节点。",
-		highlights: ["低配节点月付门槛低", "支持自定义 ISO 与快照", "按小时计费随时销毁"],
-		ctaText: "了解节点与价格",
-		// TODO: 替换为你的 Vultr Affiliate 链接
-		url: "https://www.vultr.com/",
+		highlights: ["通过链接注册领 $300 试用金", "低配节点月付门槛低，支持快照", "按小时计费随时销毁"],
+		ctaText: "领 $300 试用金",
+		// 限时 Give $300, Get $100 链接（备用普通链接：https://www.vultr.com/?ref=9945433）
+		url: "https://www.vultr.com/?ref=9945440-9J",
 		isAffiliate: true,
 		icon: "material-symbols:dns-outline",
 		group: "vps",
@@ -96,10 +96,9 @@ export const affiliateItems: Record<string, AffiliateItem> = {
 		tagline: "连 GitHub 仓库自动构建部署，省去手配 Nginx/HTTPS",
 		description:
 			"不想折腾 Linux 运维时的高效替代方案，内置 PostgreSQL / Redis / 定时任务与自动 SSL。",
-		highlights: ["Git Push 自动部署", "按实际资源用量计费", "内置数据库与日志面板"],
-		ctaText: "免费起步体验",
-		// TODO: 替换为你的 Railway Referral 链接
-		url: "https://railway.com/",
+		highlights: ["通过链接注册送 $20 试用金", "Git Push 自动部署", "内置数据库与日志面板"],
+		ctaText: "领 $20 试用金起步",
+		url: "https://railway.com?referralCode=zLSCLV",
 		isAffiliate: true,
 		icon: "material-symbols:rocket-launch-outline-rounded",
 		group: "paas",
