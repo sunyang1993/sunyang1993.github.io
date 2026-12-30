@@ -49,8 +49,8 @@ export interface DigitalProductItem {
  */
 export const monetizationLinks = {
 	afdianUrl: "https://ifdian.net/a/sunyangai",
-	mianbaoduoUrl: "https://mbd.pub/", // TODO: 替换为你的面包多创作者主页链接，例如 https://mbd.pub/o/author-xxxx
-	bookingFormUrl: "https://ifdian.net/a/sunyangai", // TODO: 替换为你的飞书预约表单链接，或保持爱发电私信/赞助入口
+	mianbaoduoUrl: "https://mbd.pub/o/author-bW6VmWtrZQ==/work",
+	bookingFormUrl: "https://ifdian.net/a/sunyangai", // TODO: 替换为你的腾讯问卷/飞书预约表单链接
 	githubUrl: "https://github.com/sunyang1993",
 	wechatAccount: "AI价值内容服务",
 };
@@ -66,10 +66,9 @@ export const affiliateItems: Record<string, AffiliateItem> = {
 		tagline: "适合部署 Coolify / Dokploy / Dify / OpenWebUI",
 		description:
 			"文档清晰、镜像丰富、按小时计费，非常适合快速验证开源自托管项目与个人 SaaS 后端。",
-		highlights: ["新用户常见 $200 试用金", "一键 Docker / Ubuntu 镜像", "全球多区域节点稳定"],
-		ctaText: "查看试用优惠",
-		// TODO: 替换为你的 DigitalOcean Referral 链接
-		url: "https://www.digitalocean.com/",
+		highlights: ["通过链接注册领 $200 试用金", "一键 Docker / Ubuntu 镜像", "全球多区域节点稳定"],
+		ctaText: "领 $200 试用金",
+		url: "https://m.do.co/c/d152a10a77c9",
 		isAffiliate: true,
 		icon: "material-symbols:cloud-done-outline-rounded",
 		group: "vps",
