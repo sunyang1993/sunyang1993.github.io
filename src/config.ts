@@ -37,6 +37,10 @@ export const navBarConfig: NavBarConfig = {
 		LinkPreset.Home,
 		LinkPreset.Archive,
 		{
+			name: "红包工具",
+			url: "/tools/redcover/",
+		},
+		{
 			name: "服务",
 			url: "/services/",
 		},
