@@ -50,7 +50,7 @@ export interface DigitalProductItem {
 export const monetizationLinks = {
 	afdianUrl: "https://ifdian.net/a/sunyangai",
 	mianbaoduoUrl: "https://mbd.pub/o/author-bW6VmWtrZQ==/work",
-	bookingFormUrl: "https://ifdian.net/a/sunyangai", // TODO: 替换为你的腾讯问卷/飞书预约表单链接
+	bookingFormUrl: "https://wj.qq.com/s2/29245713/qm3z/",
 	githubUrl: "https://github.com/sunyang1993",
 	wechatAccount: "AI价值内容服务",
 };
