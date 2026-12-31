@@ -53,6 +53,8 @@ export const monetizationLinks = {
 	bookingFormUrl: "https://wj.qq.com/s2/29245713/qm3z/",
 	githubUrl: "https://github.com/sunyang1993",
 	wechatAccount: "AI价值内容服务",
+	wechatQrPath: "/images/wechat-qr.png",
+	contactEmail: "15821993652@163.com",
 };
 
 export const affiliateDisclosure =

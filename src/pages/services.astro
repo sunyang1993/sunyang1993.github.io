@@ -330,9 +330,31 @@ const vpsRecommendations = [
 				))}
 			</div>
 
-			<div class="mt-6 pt-5 border-t border-[var(--line-divider)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-				<div class="text-xs sm:text-sm text-75">
-					有明确需求？也可以在微信公众号搜索关注 <strong class="text-90">「{monetizationLinks.wechatAccount}」</strong> 发送消息直接沟通。
+			<div class="mt-6 pt-5 border-t border-[var(--line-divider)] flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+				<div class="flex items-center gap-4">
+					<img
+						src={monetizationLinks.wechatQrPath}
+						alt={`微信公众号「${monetizationLinks.wechatAccount}」二维码`}
+						width="112"
+						height="112"
+						loading="lazy"
+						class="w-24 h-24 sm:w-28 sm:h-28 rounded-xl bg-white p-1.5 border border-[var(--card-border)] shrink-0"
+					/>
+					<div class="space-y-1.5 text-xs sm:text-sm text-75">
+						<div>
+							有明确需求？微信扫码或搜索关注公众号 <strong class="text-90">「{monetizationLinks.wechatAccount}」</strong> 发送消息直接沟通。
+						</div>
+						<div class="flex items-center gap-1.5">
+							<Icon name="material-symbols:mail-outline-rounded" class="text-base text-[var(--primary)] shrink-0" />
+							<span>联系邮箱：</span>
+							<a
+								href={`mailto:${monetizationLinks.contactEmail}`}
+								class="font-mono text-90 hover:text-[var(--primary)] underline decoration-[var(--line-divider)] underline-offset-4 transition-colors"
+							>
+								{monetizationLinks.contactEmail}
+							</a>
+						</div>
+					</div>
 				</div>
 				<a
 					href={monetizationLinks.bookingFormUrl}
